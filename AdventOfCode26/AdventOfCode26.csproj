@@ -1,6 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
+        <!-- Single-file Reactor visualizers (dotnet run DayNN/VisualizeNN.cs), not part of the library. -->
+        <Compile Remove="**/Visualize*.cs" />
+        <None Include="**/Visualize*.cs" />
         <None Update="**/*.txt" CopyToOutputDirectory="PreserveNewest" TargetPath="%(Filename)%(Extension)" />
     </ItemGroup>
 
