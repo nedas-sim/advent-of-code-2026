@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <None Update="**/*.txt" CopyToOutputDirectory="PreserveNewest" TargetPath="%(Filename)%(Extension)" />
+    </ItemGroup>
+
+</Project>
