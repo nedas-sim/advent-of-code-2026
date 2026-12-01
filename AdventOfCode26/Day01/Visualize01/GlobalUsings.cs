@@ -1,0 +1,10 @@
+global using System.Diagnostics;
+global using AdventOfCode26.Day01;
+global using AdventOfCode26.Day01.Visualizer;
+global using AdventOfCode26.Shared;
+global using Microsoft.UI.Reactor;
+global using Microsoft.UI.Reactor.Core;
+global using Microsoft.UI.Xaml;
+global using Microsoft.UI.Xaml.Media;
+global using static Microsoft.UI.Reactor.Factories;
+global using IdCount = AdventOfCode26.Day01.Solution01.IdCount;
