@@ -1,0 +1,10 @@
+global using System.Diagnostics;
+global using AdventOfCode26.Day02;
+global using AdventOfCode26.Shared;
+global using AdventOfCode26.Day02.Visualizer;
+global using Microsoft.UI.Reactor;
+global using Microsoft.UI.Reactor.Core;
+global using Microsoft.UI.Xaml;
+global using Microsoft.UI.Xaml.Media;
+global using static Microsoft.UI.Reactor.Factories;
+global using Leg = AdventOfCode26.Day02.Solution01.Leg;
