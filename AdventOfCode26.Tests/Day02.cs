@@ -19,6 +19,14 @@ public class Day02
         int actual = AdventOfCode26.Day02.Solution01.Solve2(textInputOrFileName);
         Assert.Equal(expected, actual);
     }
+    
+    [Theory]
+    [MemberData(nameof(PartTwoTestData))]
+    public void Solution2Part2TestPasses(TextInputOrFileName textInputOrFileName, int expected)
+    {
+        int actual = AdventOfCode26.Day02.Solution02.Solve2(textInputOrFileName);
+        Assert.Equal(expected, actual);
+    }
 
     public static TheoryData<TextInputOrFileName, int> PartOneTestData() => new()
     {

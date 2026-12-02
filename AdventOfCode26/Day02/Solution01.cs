@@ -23,10 +23,7 @@ public class Solution01
 
         foreach (char c in input)
         {
-            int diff = WaypointPositions[c] - WaypointPositions[current];
-            diff = diff <= 0 ? diff + Waypoints.Length : diff;
-            
-            total += diff;
+            total += GetDiff(current, c);
             current = c;
         }
 
@@ -56,6 +53,12 @@ public class Solution01
         }
         
         return Solve1(sb.ToString());
+    }
+
+    public static int GetDiff(char current, char next)
+    {
+        int diff = WaypointPositions[next] - WaypointPositions[current];
+        return diff <= 0 ? diff + Waypoints.Length : diff;
     }
 
     private static IEnumerable<char> GetPrioritizedWaypoints()

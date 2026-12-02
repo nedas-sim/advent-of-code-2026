@@ -2,6 +2,7 @@
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
   </Folder>
+  <Project Path="AdventOfCode26.Benchmarks/AdventOfCode26.Benchmarks.csproj" />
   <Project Path="AdventOfCode26.Tests/AdventOfCode26.Tests.csproj" />
   <Project Path="AdventOfCode26/AdventOfCode26.csproj" />
 </Solution>
