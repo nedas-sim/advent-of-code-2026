@@ -1,0 +1,11 @@
+global using System.Diagnostics;
+global using AdventOfCode26.Day03;
+global using AdventOfCode26.Day03.Models;
+global using AdventOfCode26.Day03.Visualizer;
+global using AdventOfCode26.Shared;
+global using Microsoft.UI.Reactor;
+global using Microsoft.UI.Reactor.Core;
+global using Microsoft.UI.Xaml;
+global using Microsoft.UI.Xaml.Media;
+global using static Microsoft.UI.Reactor.Factories;
+global using Square = AdventOfCode26.Day03.Solution01.Square;
