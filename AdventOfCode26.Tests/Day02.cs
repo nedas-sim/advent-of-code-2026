@@ -1,4 +1,4 @@
-﻿using AdventOfCode26.Day02.Models;
+﻿using AdventOfCode26.Shared;
 
 namespace AdventOfCode26.Tests;
 
@@ -43,7 +43,7 @@ public class Day02
             "vvvvvv", 35
         },
         {
-            FileName.Exercise, 3773
+            FileName.Exercise(2), 3773
         },
     };
 
@@ -62,7 +62,7 @@ public class Day02
             "roygbvroygbvroygbv", 103
         },
         {
-            FileName.Exercise, 6151
+            FileName.Exercise(2), 6151
         },
     };
 }

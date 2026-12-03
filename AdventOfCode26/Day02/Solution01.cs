@@ -1,5 +1,5 @@
 ﻿using System.Text;
-using AdventOfCode26.Day02.Models;
+using AdventOfCode26.Shared;
 
 namespace AdventOfCode26.Day02;
 

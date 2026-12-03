@@ -24,7 +24,7 @@ public static class Solution01
         uint solution = orderedGroups.Take(3)
             .Select(g => g.Key)
             .Select(uint.Parse)
-            .Aggregate((a, b) => a * b);
+            .Product();
 
         return solution;
     }
