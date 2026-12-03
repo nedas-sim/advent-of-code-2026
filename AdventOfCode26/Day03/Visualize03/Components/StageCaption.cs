@@ -21,6 +21,12 @@ sealed class StageCaption : Component<StageCaptionProps>
         {
             Stage.Anchor when frame.Anchor < 0 =>
                 $"{plan.Trees.Count:N0} trees. Each square is counted once, from its top-left tree.",
+            Stage.Anchor when frame.Busiest && plan.Anchors[frame.Anchor] is var a =>
+                $"Slowing down: the tree at row {a.Row}, column {a.Column} is the top-left corner of {plan.BusiestCount} squares, more than any other tree",
+            Stage.Square when frame is { Busiest: true, Count: > 1 } =>
+                $"All {frame.Count} squares from the busiest tree, together",
+            Stage.Square when frame.Busiest =>
+                $"Busiest tree, square {frame.First - plan.BusiestFirst + 1} / {plan.BusiestCount}: square {frame.Counted:N0} / {plan.N:N0}",
             Stage.Anchor when plan.Anchors[frame.Anchor] is var a =>
                 $"The tree at row {a.Row}, column {a.Column} is the top-left corner of the next square",
             Stage.Square =>

@@ -25,6 +25,11 @@ sealed class Plan
     public required int Detailed { get; init; }
     public required int Ramp { get; init; }
     public required Stage[] Stages { get; init; }
+    /// <summary>The anchor with the most squares (the first one, on a tie), or -1 when there are no squares.</summary>
+    public required int Busiest { get; init; }
+    /// <summary>The busiest anchor's hits are <see cref="BusiestFirst"/> .. BusiestFirst + <see cref="BusiestCount"/>.</summary>
+    public required int BusiestFirst { get; init; }
+    public required int BusiestCount { get; init; }
 
     public int N => Hits.Count;
     public bool Part2 => Combo.Part == Part.Two;
@@ -65,6 +70,10 @@ sealed class Plan
         int detailed = small ? hits.Count : Math.Min(4, hits.Count);
         int ramp = small ? 0 : Math.Min(20, hits.Count - detailed);
 
+        int busiest = hits.Count == 0 ? -1
+            : hits.CountBy(h => h.Anchor).MaxBy(g => g.Value).Key;
+        int busiestFirst = hits.FindIndex(h => h.Anchor == busiest);
+
         return new Plan
         {
             Combo = combo,
@@ -79,6 +88,9 @@ sealed class Plan
             Stages = detailed + ramp < hits.Count
                 ? [Stage.Anchor, Stage.Square, Stage.Fast, Stage.Total]
                 : [Stage.Anchor, Stage.Square, Stage.Total],
+            Busiest = busiest,
+            BusiestFirst = Math.Max(0, busiestFirst),
+            BusiestCount = hits.Count(h => h.Anchor == busiest),
         };
     }
 }

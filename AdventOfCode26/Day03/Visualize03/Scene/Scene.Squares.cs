@@ -5,7 +5,8 @@ static partial class Scene
     /// <summary>The squares on screen: four edges and four corner trees each. Keyed by hit, so each fades in and out.</summary>
     static void Squares(Plan plan, Frame frame, List<Item> items)
     {
-        bool batch = frame.Count > 1;
+        // Fast-forward batches are drawn light; the busiest tree's squares together keep their corners.
+        bool batch = frame.Count > 1 && !frame.Busiest;
         double thickness = plan.Small ? 5 : batch ? 1.5 : 2.5;
         double corner = Math.Max(7, plan.Cell * 0.5);
 

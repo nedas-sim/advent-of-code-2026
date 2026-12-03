@@ -23,7 +23,9 @@ static partial class Scene
             int here = plan.Hits.Count(h => h.Anchor == frame.Anchor);
             items.Add(Label("anchor-label", 230, "Top-left tree", Palette.Dim, 16));
             items.Add(Label("anchor-at", 256, $"row {anchor.Row}, column {anchor.Column}", Palette.Picked, 22));
-            items.Add(Label("anchor-count", 290, $"anchors {here} square{(here == 1 ? "" : "s")}", Palette.Text, 15));
+            string most = frame.Busiest ? ", the most of any tree" : "";
+            items.Add(Label("anchor-count", 290, $"anchors {here} square{(here == 1 ? "" : "s")}{most}",
+                frame.Busiest ? Palette.Picked : Palette.Text, 15));
         }
 
         if (frame is { Stage: Stage.Square, Count: 1 })

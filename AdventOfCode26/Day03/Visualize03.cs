@@ -9,7 +9,8 @@
 // Animated walkthrough of Day 03: counting squares whose four corners are trees.
 //   For every tree that anchors a square (its top-left corner), light it up, then fade each of its
 //   squares in and out, one at a time, adding one to the counter. Part 1 squares are grid-aligned;
-//   part 2 squares may be rotated. The exercise shows the first squares slowly, then speeds up.
+//   part 2 squares may be rotated. The exercise shows the first squares slowly, then speeds up, and slows
+//   down again for the tree that anchors the most squares.
 // Run from the repo root (or use Visualize03.cmd):
 //   dotnet run AdventOfCode26/Day03/Visualize03.cs -a x64 -p:WindowsAppSDKSelfContained=true
 //
