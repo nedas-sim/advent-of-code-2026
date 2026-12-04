@@ -1,7 +1,5 @@
 ﻿namespace AdventOfCode26.Shared;
 
-public union TextInputOrFileName(string, FileName);
-
 public record FileName(string Value)
 {
     public static FileName Exercise(int day) => day switch
@@ -10,3 +8,7 @@ public record FileName(string Value)
         _ => new FileName($"exercise{day}.txt"),
     };
 }
+
+public union TextInputOrFileName(string, FileName);
+
+public union FileNameOr<T>(T, FileName);
