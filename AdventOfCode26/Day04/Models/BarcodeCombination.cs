@@ -12,6 +12,9 @@ public class BarcodeCombination
         Array.Fill(_possibleValues, BarcodeValue.MaxValue);
     }
 
+    /// <summary>The colours each instruction position can still take, one flag set per position.</summary>
+    public IReadOnlyList<BarcodeValue> PossibleValues => _possibleValues;
+
     public bool IsPossible => _possibleValues.All(x => x > 0);
 
     public void ApplyChunk(char[] chunk)
