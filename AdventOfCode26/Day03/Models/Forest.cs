@@ -2,7 +2,7 @@
 
 namespace AdventOfCode26.Day03.Models;
 
-public class Forest() : Grid<ForestTile>(x => ForestTile.Map[x])
+public class Forest() : Grid<Forest, ForestTile>(x => ForestTile.Map[x])
 {
     public IEnumerable<Coordinates> GetSameRowTreesToRight(int row, int col)
     {

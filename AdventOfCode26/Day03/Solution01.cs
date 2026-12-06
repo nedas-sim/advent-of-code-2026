@@ -7,7 +7,7 @@ public class Solution01
 {
     public static int Solve(FileNameOr<string> textInputOrFileName, PartOfDay partOfDay)
     {
-        Forest forest = Forest.Create<Forest>(textInputOrFileName);
+        Forest forest = Forest.Create(textInputOrFileName);
 
         int squareCount = 0;
 
