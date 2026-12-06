@@ -45,8 +45,8 @@ public class Solution01
 
         (Coordinates id1, Coordinates id2, Coordinates id3) = dataSet switch
         {
-            DataSet.TestInput => (new Coordinates(11, 20), new Coordinates(10, 22), new Coordinates(12, 20)),
-            DataSet.ExerciseInput => (new Coordinates(47, 30), new Coordinates(29, 59), new Coordinates(56, 35)),
+            DataSet.TestInput => ((11, 20), (10, 22), (12, 20)),
+            DataSet.ExerciseInput => ((47, 30), (29, 59), (56, 35)),
         };
 
         Dictionary<string, Coordinates> coordinates = new()

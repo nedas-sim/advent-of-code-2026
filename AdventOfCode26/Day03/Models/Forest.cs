@@ -23,7 +23,7 @@ public class Forest() : Grid<ForestTile>(x => ForestTile.Map[x])
         {
             for (int col = initialCol + 1; col < ColumnCount; col++)
             {
-                Coordinates coordinates = new(row, col);
+                Coordinates coordinates = (row, col);
 
                 if (GetTileAt(coordinates) is ForestTile.Tree)
                 {

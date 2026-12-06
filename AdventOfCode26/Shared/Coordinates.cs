@@ -2,6 +2,8 @@
 
 public readonly record struct Coordinates(int Row, int Column)
 {
+    public static implicit operator Coordinates((int, int) tuple) => new(tuple.Item1, tuple.Item2);
+    
     public bool IsWithinGrid<T>(Grid<T> grid)
     {
         return (Row, Column) switch

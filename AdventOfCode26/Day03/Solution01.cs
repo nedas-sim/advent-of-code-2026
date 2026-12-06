@@ -15,7 +15,7 @@ public class Solution01
         {
             for (int col = 0; col < forest.ColumnCount - 1; col++)
             {
-                Coordinates topLeft = new(row, col);
+                Coordinates topLeft = (row, col);
 
                 if (forest[topLeft] is not ForestTile.Tree)
                 {
@@ -43,8 +43,8 @@ public class Solution01
 
         foreach (int squareSidelength in possibleSquareSidelengths)
         {
-            Coordinates bottomLeft = new(row + squareSidelength, col);
-            Coordinates bottomRight = new(row + squareSidelength, col + squareSidelength);
+            Coordinates bottomLeft = (row + squareSidelength, col);
+            Coordinates bottomRight = (row + squareSidelength, col + squareSidelength);
 
             if (forest.GetTileAt(bottomLeft) is ForestTile.Tree && 
                 forest.GetTileAt(bottomRight) is ForestTile.Tree)
@@ -59,7 +59,7 @@ public class Solution01
     private static int CountRotatedSquares(Forest forest, int row, int col)
     {
         int squareCount = 0;
-        Coordinates topLeft = new(row, col);
+        Coordinates topLeft = (row, col);
         
         IEnumerable<Coordinates> possibleTopRights = forest.GetTreesToRight(row, col);
 
@@ -81,8 +81,8 @@ public class Solution01
         int dx = topRight.Column - topLeft.Column;
         int dy = topRight.Row - topLeft.Row;
 
-        Coordinates bottomRight = new(topRight.Row + dx, topRight.Column - dy);
-        Coordinates bottomLeft = new(topLeft.Row + dx, topLeft.Column - dy);
+        Coordinates bottomRight = (topRight.Row + dx, topRight.Column - dy);
+        Coordinates bottomLeft = (topLeft.Row + dx, topLeft.Column - dy);
 
         return [bottomLeft, bottomRight];
     }
