@@ -6,25 +6,25 @@ public class Day01
 {
     [Theory]
     [MemberData(nameof(TestData))]
-    public void Part1TestPasses(PartOfDay partOfDay, DataSet dataSet, uint expected)
+    public void Part1TestPasses(PartOfDay partOfDay, FileName fileName, uint expected)
     {
-        uint actual = AdventOfCode26.Day01.Solution01.Solve(partOfDay, dataSet);
+        uint actual = AdventOfCode26.Day01.Solution01.Solve(partOfDay, fileName);
         Assert.Equal(expected, actual);
     }
 
-    public static TheoryData<PartOfDay, DataSet, uint> TestData() => new()
+    public static TheoryData<PartOfDay, FileName, uint> TestData() => new()
     {
         {
-            PartOfDay.One, DataSet.Test, 186276
+            PartOfDay.One, FileName.Test(1), 186276
         },
         {
-            PartOfDay.One, DataSet.Exercise, 183804900
+            PartOfDay.One, FileName.Exercise(1), 183804900
         },
         {
-            PartOfDay.Two, DataSet.Test, 193050
+            PartOfDay.Two, FileName.Test(1), 193050
         },
         {
-            PartOfDay.Two, DataSet.Exercise, 205555632
+            PartOfDay.Two, FileName.Exercise(1), 205555632
         },
     };
 }

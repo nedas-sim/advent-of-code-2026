@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode26.Shared;
+﻿using System.Numerics;
+
+namespace AdventOfCode26.Shared;
 
 public static class EnumerableExtensions
 {
@@ -19,6 +21,14 @@ public static class EnumerableExtensions
                 from b in c2
                 from c in c3
                 select (a, b, c);
+        }
+    }
+    
+    extension<T>(IEnumerable<T> values) where T : IMultiplyOperators<T, T, T>, IMultiplicativeIdentity<T, T>
+    {
+        public T Product()
+        {
+            return values.Aggregate(T.MultiplicativeIdentity, func: (a, b) => a * b);
         }
     }
 }

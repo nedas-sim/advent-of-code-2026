@@ -6,7 +6,7 @@ public class Day02
 {
     [Theory]
     [MemberData(nameof(PartOneTestData))]
-    public void Part1TestPasses(TextInputOrFileName textInputOrFileName, int expected)
+    public void Part1TestPasses(FileNameOr<string> textInputOrFileName, int expected)
     {
         int actual = AdventOfCode26.Day02.Solution01.Solve1(textInputOrFileName);
         Assert.Equal(expected, actual);
@@ -14,7 +14,7 @@ public class Day02
     
     [Theory]
     [MemberData(nameof(PartTwoTestData))]
-    public void Part2TestPasses(TextInputOrFileName textInputOrFileName, int expected)
+    public void Part2TestPasses(FileNameOr<string> textInputOrFileName, int expected)
     {
         int actual = AdventOfCode26.Day02.Solution01.Solve2(textInputOrFileName);
         Assert.Equal(expected, actual);
@@ -22,13 +22,13 @@ public class Day02
     
     [Theory]
     [MemberData(nameof(PartTwoTestData))]
-    public void Solution2Part2TestPasses(TextInputOrFileName textInputOrFileName, int expected)
+    public void Solution2Part2TestPasses(FileNameOr<string> textInputOrFileName, int expected)
     {
         int actual = AdventOfCode26.Day02.Solution02.Solve2(textInputOrFileName);
         Assert.Equal(expected, actual);
     }
 
-    public static TheoryData<TextInputOrFileName, int> PartOneTestData() => new()
+    public static TheoryData<FileNameOr<string>, int> PartOneTestData() => new()
     {
         {
             "obbvb", 16
@@ -47,7 +47,7 @@ public class Day02
         },
     };
 
-    public static TheoryData<TextInputOrFileName, int> PartTwoTestData() => new()
+    public static TheoryData<FileNameOr<string>, int> PartTwoTestData() => new()
     {
         {
             "rybryb", 32

@@ -7,7 +7,7 @@ public abstract class Grid<T>(Func<char, T> tileMapFunc)
     public int RowCount => _rows.Count;
     public int ColumnCount => _rows[0].Count;
 
-    public static TGrid Create<TGrid>(TextInputOrFileName textInputOrFileName) 
+    public static TGrid Create<TGrid>(FileNameOr<string> textInputOrFileName) 
         where TGrid : Grid<T>, new()
     {
         TGrid grid = new();

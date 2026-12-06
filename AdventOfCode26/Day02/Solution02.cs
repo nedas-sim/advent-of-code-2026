@@ -6,7 +6,7 @@ public class Solution02
 {
     private const string Waypoints = "roygbv";
     
-    public static int Solve2(TextInputOrFileName solutionInput)
+    public static int Solve2(FileNameOr<string> solutionInput)
     {
         string input = solutionInput switch
         {

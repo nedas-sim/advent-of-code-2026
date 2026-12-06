@@ -11,4 +11,19 @@ public readonly record struct Coordinates(int Row, int Column)
             _ => true,
         };
     }
+    
+    public IEnumerable<Coordinates> GetCoordinatesAtManhattanDistance(int distance)
+    {
+        for (int dx = distance; dx >= -distance; dx--)
+        {
+            int dy = distance - Math.Abs(dx);
+            
+            yield return new Coordinates(Row + dx, Column + dy);
+
+            if (dy is not 0)
+            {
+                yield return new Coordinates(Row + dx, Column - dy);
+            }
+        }
+    }
 }

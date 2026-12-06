@@ -10,7 +10,7 @@ public class Solution01
     private static readonly Dictionary<char, int> WaypointPositions = 
         Waypoints.Index().ToDictionary(x => x.Item, x => x.Index);
     
-    public static int Solve1(TextInputOrFileName solutionInput)
+    public static int Solve1(FileNameOr<string> solutionInput)
     {
         string input = solutionInput switch
         {
@@ -30,7 +30,7 @@ public class Solution01
         return total;
     }
 
-    public static int Solve2(TextInputOrFileName solutionInput)
+    public static int Solve2(FileNameOr<string> solutionInput)
     {
         string input = solutionInput switch
         {

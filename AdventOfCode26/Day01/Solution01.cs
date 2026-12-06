@@ -4,15 +4,9 @@ namespace AdventOfCode26.Day01;
 
 public static class Solution01
 {
-    public static uint Solve(PartOfDay part, DataSet dataSet)
+    public static uint Solve(PartOfDay part, FileName inputFileName)
     {
-        string inputFileName = dataSet switch
-        {
-            DataSet.TestInput => "test01.txt",
-            DataSet.ExerciseInput => "exercise01.txt",
-        };
-        
-        IEnumerable<IGrouping<string, string>> groupsOfIds = File.ReadAllLines(inputFileName)
+        IEnumerable<IGrouping<string, string>> groupsOfIds = File.ReadAllLines(inputFileName.Value)
             .GroupBy(x => x);
 
         IOrderedEnumerable<IGrouping<string, string>> orderedGroups = part switch

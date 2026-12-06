@@ -5,7 +5,7 @@ namespace AdventOfCode26.Day03;
 
 public class Solution01
 {
-    public static int Solve(TextInputOrFileName textInputOrFileName, PartOfDay partOfDay)
+    public static int Solve(FileNameOr<string> textInputOrFileName, PartOfDay partOfDay)
     {
         Forest forest = Forest.Create<Forest>(textInputOrFileName);
 
