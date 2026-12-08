@@ -1,4 +1,5 @@
-﻿using AdventOfCode26.Shared;
+﻿using System.Diagnostics;
+using AdventOfCode26.Shared;
 
 namespace AdventOfCode26.Day07;
 
@@ -6,62 +7,48 @@ public class Solution01
 {
     public static string Solve(FileName fileName, string locationToFind)
     {
-        Dictionary<string, ILocation> locations = File.ReadLines(fileName.Value)
-            .Select(ParseInputLine)
+        Dictionary<string, Location> locations = File.ReadLines(fileName.Value)
+            .SelectMany(ParseInputLine)
             .GroupBy(x => x.Name)
             .ToDictionary(
                 x => x.Key,
                 x => Build(x.Key, [..x])
             );
-        
-        Stack<ILocation> evaluationOrder = GetEvaluationPriorityStack(locations, locationToFind);
 
-        foreach (ILocation locationToEvaluate in evaluationOrder)
+        int before = int.MinValue; 
+        int after = int.MaxValue;
+        
+        while (!locations[locationToFind].IsEvaluated && before != after)
         {
-            locations[locationToEvaluate.Name] = locationToEvaluate.Evaluate(locations);
+            before = locations.Count(x => x.Value.IsEvaluated);
+            
+            foreach (Location location in locations.Values)
+            {
+                if (!location.IsEvaluated && location.CanBeEvaluated(locations))
+                {
+                    locations[location.Name] = location.Evaluate(locations);
+                }
+            }
+            
+            after = locations.Count(x => x.Value.IsEvaluated);
         }
         
-        IExactLocation foundLocation = locations[locationToFind].Evaluate(locations);
-
+        ExactLocation foundLocation = locations[locationToFind].Evaluate(locations);
         return $"{foundLocation.Coordinates.Row},{foundLocation.Coordinates.Column}";
     }
 
-    private static ILocation Build(string name, List<ILocation> locations)
+    private static Location Build(string name, List<Location> locations)
     {
-        if (locations is [ILocation single])
+        if (locations is [Location single])
         {
             return single;
         }
-        
-        return new CompositeLocation(name, locations);
+
+        Location? evaluated = locations.FirstOrDefault(x => x.IsEvaluated);
+        return evaluated ?? new CompositeLocation(name, locations);
     }
 
-    private static Stack<ILocation> GetEvaluationPriorityStack(
-        Dictionary<string, ILocation> locations,
-        string locationToFind
-    )
-    {
-        Stack<ILocation> evaluationPriorityStack = [];
-
-        List<ILocation> frontier = [locations[locationToFind]];
-
-        while (frontier.Count > 0)
-        {
-            List<ILocation> nextFrontier = [];
-            
-            foreach (ILocation location in frontier.Where(x => !x.IsEvaluated))
-            {
-                evaluationPriorityStack.Push(location);
-                nextFrontier.AddRange(collection: location.DependsOn.Select(x => locations[x]));
-            }
-
-            frontier = [.. nextFrontier];
-        }
-
-        return evaluationPriorityStack;
-    }
-
-    private static ILocation ParseInputLine(string line)
+    private static Location[] ParseInputLine(string line)
     {
         string[] split = line.Split(" is ");
         string name = split[0];
@@ -70,53 +57,59 @@ public class Solution01
         if (remaining.StartsWith("at "))
         {
             string commaSeparatedCoordinates = remaining["at ".Length ..];
-            return ExactLocation.Create(name, commaSeparatedCoordinates);
+            return [ExactLocation.Create(name, commaSeparatedCoordinates)];
         }
 
         if (remaining.StartsWith("between "))
         {
             string namesSeparatedByAnd = remaining["between ".Length..];
-            return Between.Create(name, namesSeparatedByAnd);
+            
+            Between between = Between.Create(name, namesSeparatedByAnd);
+            LazyOffset lazy1 = new(between.Point1, between.Point2, between.Name);
+            LazyOffset lazy2 = new(between.Point2, between.Point1, between.Name);
+            
+            return [between, lazy1, lazy2];
         }
 
         string[] offsetSplit = remaining.Split(" from ");
         string offsetRepresentation = offsetSplit[0];
         string offsetFrom = offsetSplit[1];
         
-        return Offset.Create(name, offsetFrom, offsetRepresentation);
+        Offset offset1 = Offset.Create(name, offsetFrom, offsetRepresentation);
+        Offset offset2 = offset1.GetOpposite();
+        
+        return [offset1, offset2];
     }
 }
 
-public interface ILocation
+public abstract class Location
 {
-    string Name { get; }
-    IEnumerable<string> DependsOn { get; }
-    bool IsEvaluated { get; }
+    public abstract string Name { get; protected set; }
 
-    IExactLocation Evaluate(Dictionary<string, ILocation> locations);
-}
+    public virtual bool IsEvaluated => false;
 
-public interface IExactLocation : ILocation
-{
-    Coordinates Coordinates { get; }
-}
+    public abstract ExactLocation Evaluate(Dictionary<string, Location> locations);
 
-public record CompositeLocation(string Name, List<ILocation> Children) : ILocation
-{
-    public IEnumerable<string> DependsOn => Children.Select(x => x.Name);
+    public abstract bool CanBeEvaluated(Dictionary<string, Location> locations);
 
-    public bool IsEvaluated => FindEvaluated() is not null;
-
-    public IExactLocation Evaluate(Dictionary<string, ILocation> locations)
+    public virtual void AdjustNames(string from, string to)
     {
-        return (FindEvaluated() ?? Children.First()).Evaluate(locations);
+        if (Name == from)
+        {
+            Name = to;
+        }
     }
-    
-    private ILocation? FindEvaluated() => Children.FirstOrDefault(x => x.IsEvaluated);
+
+    public abstract IEnumerable<string> DependsOn();
 }
 
-public record ExactLocation(string Name, Coordinates Coordinates) : IExactLocation
+[DebuggerDisplay("{Name} = {Coordinates.Row},{Coordinates.Column}")]
+public class ExactLocation(string name, Coordinates coordinates) : Location
 {
+    public Coordinates Coordinates => coordinates;
+    public override string Name { get; protected set; } = name;
+    public override bool IsEvaluated => true;
+    
     public static ExactLocation Create(string name, string commaSeparatedCoordinates)
     {
         string[] split = commaSeparatedCoordinates.Split(",");
@@ -129,15 +122,62 @@ public record ExactLocation(string Name, Coordinates Coordinates) : IExactLocati
         return new ExactLocation(name, coordinates);
     }
 
-    public IEnumerable<string> DependsOn => [];
+    public override ExactLocation Evaluate(Dictionary<string, Location> locations) => this;
 
-    public bool IsEvaluated => true;
-
-    public IExactLocation Evaluate(Dictionary<string, ILocation> locations) => this;
+    public override bool CanBeEvaluated(Dictionary<string, Location> locations) => true;
+    
+    public override IEnumerable<string> DependsOn() => [];
 }
 
-public record Offset(string Name, string OffsetFrom, Coordinates Diff) : ILocation
+[DebuggerDisplay("{Name} - either of the children")]
+public class CompositeLocation(string name, List<Location> children) : Location
 {
+    private List<Location> Locations { get; } = children.SelectMany(x => x switch
+    {
+        CompositeLocation compositeLocation => compositeLocation.Locations,
+        _ => [x],
+    }).ToList();
+    
+    public override string Name { get; protected set; } = name;
+    public override bool IsEvaluated => FindEvaluated() is not null;
+
+    public override ExactLocation Evaluate(Dictionary<string, Location> locations)
+    {
+        Location child =
+            FindEvaluated()
+            ?? FindEligibleToEvaluate(locations)
+            ?? throw new UnreachableException("Nesamone");
+
+        return child.Evaluate(locations);
+    }
+
+    public override bool CanBeEvaluated(Dictionary<string, Location> locations) =>
+        FindEligibleToEvaluate(locations) is not null;
+    
+    private Location? FindEvaluated() => Locations.FirstOrDefault(x => x.IsEvaluated);
+    private Location? FindEligibleToEvaluate(Dictionary<string, Location> locations) => Locations.FirstOrDefault(x => x.CanBeEvaluated(locations));
+
+    public override void AdjustNames(string from, string to)
+    {
+        base.AdjustNames(from, to);
+        
+        foreach (Location child in Locations)
+        {
+            child.AdjustNames(from, to);
+        }
+    }
+    
+    public override IEnumerable<string> DependsOn() => Locations.SelectMany(x => x.DependsOn());
+}
+
+[DebuggerDisplay("{Name} - {Diff.Row},{Diff.Column} from {OffsetFrom}")]
+public class Offset(string name, string offsetFrom, Coordinates diff) : Location
+{
+    public override string Name { get; protected set; } = name;
+    public override bool IsEvaluated => false;
+    public Coordinates Diff => diff;
+    public string OffsetFrom { get; private set; } = offsetFrom;
+    
     public static Offset Create(
         string name,
         string offsetFrom,
@@ -152,36 +192,148 @@ public record Offset(string Name, string OffsetFrom, Coordinates Diff) : ILocati
         return new Offset(name, offsetFrom, (diff[0], diff[1]));
     }
 
-    public IEnumerable<string> DependsOn => [OffsetFrom];
-
-    public bool IsEvaluated => false;
-
-    public IExactLocation Evaluate(Dictionary<string, ILocation> locations)
+    public override ExactLocation Evaluate(Dictionary<string, Location> locations)
     {
-        Coordinates offsetFrom = locations[OffsetFrom].Evaluate(locations).Coordinates;
-        return new ExactLocation(Name, offsetFrom.Add(Diff));
+        Coordinates origin = locations[OffsetFrom].Evaluate(locations).Coordinates;
+        return new ExactLocation(Name, origin.Add(Diff));
     }
+
+    public override bool CanBeEvaluated(Dictionary<string, Location> locations)
+    {
+        return locations[OffsetFrom].IsEvaluated;
+    }
+
+    public Offset GetOpposite()
+    {
+        return new Offset(OffsetFrom, Name, Coordinates.Origin.Subtract(Diff));
+    }
+
+    public override void AdjustNames(string from, string to)
+    {
+        base.AdjustNames(from, to);
+
+        if (OffsetFrom == from)
+        {
+            OffsetFrom = to;
+        }
+    }
+
+    public override IEnumerable<string> DependsOn() => [OffsetFrom];
 }
 
-public record Between(string Name, string Point1, string Point2) : ILocation
+[DebuggerDisplay("{Point1} - {Name} - {Point2}")]
+public class Between(string name, string point1, string point2) : Location
 {
+    public override string Name { get; protected set; } = name;
+    public override bool IsEvaluated => false;
+    public string Point1 { get; private set; } = point1;
+    public string Point2 { get; private set; } = point2;
+
     public static Between Create(string name, string namesSeparatedByAnd)
     {
         string[] split = namesSeparatedByAnd.Split(" and ");
         return new Between(name, split[0], split[1]);
     }
 
-    public IEnumerable<string> DependsOn => [Point1, Point2];
-
-    public bool IsEvaluated => false;
-
-    public IExactLocation Evaluate(Dictionary<string, ILocation> locations)
+    public override ExactLocation Evaluate(Dictionary<string, Location> locations)
     {
-        Coordinates point1 = locations[Point1].Evaluate(locations).Coordinates;
-        Coordinates point2 = locations[Point2].Evaluate(locations).Coordinates;
+        Coordinates coords1 = locations[Point1].Evaluate(locations).Coordinates;
+        Coordinates coords2 = locations[Point2].Evaluate(locations).Coordinates;
 
-        Coordinates sum = point1.Add(point2);
+        Coordinates sum = coords1.Add(coords2);
         
         return new ExactLocation(Name, (sum.Row / 2, sum.Column / 2));
     }
+
+    public override bool CanBeEvaluated(Dictionary<string, Location> locations)
+    {
+        return locations[Point1].IsEvaluated && locations[Point2].IsEvaluated;
+    }
+
+    public override void AdjustNames(string from, string to)
+    {
+        base.AdjustNames(from, to);
+
+        if (Point1 == from)
+        {
+            Point1 = to;
+        }
+
+        if (Point2 == from)
+        {
+            Point2 = to;
+        }
+    }
+
+    public override IEnumerable<string> DependsOn() => [Point1, Point2];
+
+    public bool IsPoint()
+    {
+        return Point1 == Point2 && Point2 == Name;
+    }
+
+    public bool IsEqual(Between other)
+    {
+        HashSet<string> set1 = [Name, Point1, Point2];
+        HashSet<string> set2 = [other.Name, other.Point1, other.Point2];
+
+        return !set1.Except(set2).Any();
+    }
+
+    public bool ContainsDuplicate(out (string, string) duplicate)
+    {
+        duplicate = default;
+        
+        HashSet<string> set = [Name, Point1, Point2];
+        
+        if (set.Count is 2)
+        {
+            duplicate = (set.First(), set.Last());
+            return true;
+        }
+
+        return false;
+    }
+}
+
+[DebuggerDisplay("{VectorOrigin} -> {VectorEnd} -> {Name}")]
+public class LazyOffset(string name, string vectorOrigin, string vectorEnd) : Location
+{
+    public override string Name { get; protected set; } = name;
+    public override bool IsEvaluated => false;
+
+    private string VectorOrigin { get; set; } = vectorOrigin;
+    private string VectorEnd { get; set; } = vectorEnd;
+
+    public override bool CanBeEvaluated(Dictionary<string, Location> locations)
+    {
+        return locations[VectorOrigin].IsEvaluated && locations[VectorEnd].IsEvaluated;
+    }
+
+    public override ExactLocation Evaluate(Dictionary<string, Location> locations)
+    {
+        Coordinates origin = locations[VectorOrigin].Evaluate(locations).Coordinates;
+        Coordinates end = locations[VectorEnd].Evaluate(locations).Coordinates;
+        
+        Coordinates vector = end.Subtract(origin);
+
+        return new ExactLocation(Name, end.Add(vector));
+    }
+
+    public override void AdjustNames(string from, string to)
+    {
+        base.AdjustNames(from, to);
+
+        if (VectorOrigin == from)
+        {
+            VectorOrigin = to;
+        }
+
+        if (VectorEnd == from)
+        {
+            VectorEnd = to;
+        }
+    }
+
+    public override IEnumerable<string> DependsOn() => [VectorOrigin, VectorEnd];
 }
