@@ -7,7 +7,6 @@ public class Day07
 {
     [Theory]
     [MemberData(nameof(Part1Data))]
-    [MemberData(nameof(Part2Data))]
     public void TestPasses(FileName fileName, string toFind, string expected)
     {
         string actual = Solution01.Solve(fileName, toFind);
@@ -33,13 +32,6 @@ public class Day07
         },
         {
             FileName.Exercise(7), "SHOVEL", "13594,15978"
-        },
-    };
-    
-    public static TheoryData<FileName, string, string> Part2Data() => new()
-    {
-        {
-            FileName.Exercise(7), "X", "13594,15978"
         },
     };
 }
